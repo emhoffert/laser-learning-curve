@@ -1,20 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, LIMITS, PRESETS, SCENARIO_LABELS, SENSITIVITY, LADDER, qMax, perKg, wPerKg, electricalIn, wasteHeat, fmt, labels } from '../src/tech/laser.js';
+import { DEFAULTS, LIMITS, PRESETS, STARTING_POINTS, SCENARIO_LABELS, SENSITIVITY, LADDER, qMax, perKg, wPerKg, electricalIn, wasteHeat, fmt, labels } from '../src/tech/laser.js';
 
 test('defaults match the v1 assumptions', () => {
   assert.deepEqual({ ...DEFAULTS }, {
-    lr: 0.2, sd: 0.05, c0: 100, q0: 1, doublings: 12, kgPerKw: 10, efficiency: 0.4, target: 10, startYear: 2028, scenario: 'base',
+    lr: 0.2, sd: 0.05, c0: 30, q0: 1, doublings: 10, kgPerKw: 10, efficiency: 0.4, target: 5, startYear: 2028, startingPoint: 'base', scenario: 'base',
   });
-  assert.deepEqual([...LADDER], [50, 30, 20, 10]);
+  assert.deepEqual([...LADDER], [20, 15, 10, 5]);
   assert.deepEqual([...SENSITIVITY.q0], [0.01, 1, 10]);
   assert.ok(LIMITS.q0Min <= 0.01 && LIMITS.q0Max >= 10);
 });
 
 test('production presets are MW of optical capacity per year with growth', () => {
   assert.deepEqual(Object.keys(PRESETS), ['conservative', 'base', 'aggressive']);
-  assert.deepEqual(['conservative', 'base', 'aggressive'].map((k) => [PRESETS[k].first, PRESETS[k].growth]), [[0.1, 0.3], [0.5, 0.5], [2, 0.8]]);
+  assert.deepEqual(['conservative', 'base', 'aggressive'].map((k) => [PRESETS[k].first, PRESETS[k].growth]), [[0.2, 0.3], [2, 0.6], [10, 0.7]]);
   assert.equal(SCENARIO_LABELS.custom, 'Custom');
+});
+
+test('starting points set C0 and Q0 together; the default is Base', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(STARTING_POINTS)), {
+    narrow: { c0: 100, q0: 0.01 }, base: { c0: 30, q0: 1 }, broad: { c0: 10, q0: 10 },
+  });
+  assert.equal(STARTING_POINTS[DEFAULTS.startingPoint].c0, DEFAULTS.c0);
+  assert.equal(STARTING_POINTS[DEFAULTS.startingPoint].q0, DEFAULTS.q0);
 });
 
 test('qMax, $/kg from kg/kW optical, and the waste-heat bridge', () => {

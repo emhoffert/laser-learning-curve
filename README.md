@@ -49,28 +49,30 @@ Labels: **E** = public evidence · **D** = derived from evidence · **A** = scen
 | Input | Default | Sensitivity | Status |
 |---|---|---|---|
 | Expected cost learning rate | 20% (±5 pp, 1σ) | — | **A**, informed by D: Chinese 10 kW fiber-laser prices fell about 20%/yr from 2020 to 2024. Part of that is margin compression, so the cost learning rate is below the price trend. |
-| Starting manufacturing cost, C₀ | **$100/W optical** | $300 / $100 / $30 | **A** (see below) |
-| Effective starting cumulative production, Q₀ | **1 MW optical** | 0.01 / 1 / 10 MW, or custom | **A**: a transfer-of-learning assumption, not measured production (see below) |
+| Starting point (C₀ at Q₀) | **$30/W optical at 1 MW** | Narrow $100/W at 0.01 MW · Base $30/W at 1 MW · Broad $10/W at 10 MW · Custom | **A** (see below) |
 | Specific transmitter mass | **10 kg/kW optical** (laser + beam director) | 25 / 10 / 3 | **A**, bracketed by evidence (see below) |
 | Wall-plug efficiency (electrical → optical) | **40%** | 35 / 40 / 50% | **E**: NASA's 2024 near-term fiber-laser assumption (see below) |
-| Target | $10/W optical | milestones $50, $30, $20, $10 | **A**: roughly an industrial fiber-laser source plus integration |
-| Production shown | 12 doublings from Q₀ (4.1 GW) | 3–16 doublings | **A**: wide enough to show the default target |
+| Target | $5/W optical | milestones $20, $15, $10, $5 | **A**: roughly industrial fiber-laser source parity |
+| Production shown | 10 doublings from Q₀ (1.02 GW) | 3–16 doublings | as in Space PV |
 
-**Starting cost, C₀.** No public price exists for the modelled space-qualified boundary. The system boundaries are kept separate:
+**Starting cost, C₀, by system boundary.** No public price exists at transmitter level, so each starting cost is a scenario assumption. The layers below are kept separate.
 
-| Boundary | Cost | Label |
+| Layer | Cost | Status |
 |---|---|---|
-| Bare diode bars | ≈ $0.10/W (fusion target ≈ $0.01/W) | E |
-| Industrial multi-kW CW fiber-laser sources (Chinese 10 kW units) | ≈ $3–8/W | E |
-| Western-brand sources | ≈ $10–20/W | D |
-| Complete transmitter including the beam director | ≈ $10–50/W | A |
-| Space-qualified | ≈ $50–300/W | A |
+| Bare diode bars (fusion target ≈ $0.01/W) | ≈ $0.10/W | E |
+| Industrial multi-kW CW fiber-laser sources | ≈ $3–8/W | E |
+| Industrial laser machines (the laser source is ≈ 30–50% of machine cost) | ≈ $8–27/W, premium European ≈ $29–50/W | E |
 
-**Starting production, Q₀.** Q₀ represents how much terrestrial industrial laser experience is judged applicable to the space transmitter being modelled.
-- Public data show substantial industrial manufacturing scale. The fiber-laser market is about $3–4B a year, and Chinese makers shipped about 21,000 units of 10 kW or more in 2023.
-- That implies cumulative industrial CW fiber-laser output on the order of 2–10 GW (D, order of magnitude only).
-- No reliable cumulative optical-MW total exists for the relevant technology, and space power-beaming experience is essentially zero.
-- A GW-scale Q₀ belongs with an industrial-source C₀ of about $5/W, not with $100/W.
+The three starting costs build on those layers:
+- **$10/W (Broad):** an industrial-class source plus a light commercial beam director, integration and space packaging, with almost no space-qualification premium.
+- **$30/W (Base):** a high-beam-quality, near-single-mode source at Western industrial price (≈ $10–20/W, D), plus beam director and pointing optics, conduction-cooled packaging and radiation-tolerant drivers. This is commercial-space qualification, about 1.5–3× the source.
+- **$100/W (Narrow):** the same hardware under traditional low-volume space qualification, about 5–10× the source.
+
+**Effective starting cumulative production, Q₀**, is **effective transferred manufacturing experience**. It is a transfer-of-learning assumption, not measured cumulative production of space power-beaming transmitters.
+- Public data establish a very large terrestrial industrial-laser manufacturing base. The fiber-laser market is ≈ $3–4B/yr, and Chinese makers shipped ≈ 21,000 units of 10 kW+ in 2023, which implies a cumulative industrial output of roughly 2–10 GW (D, order of magnitude only).
+- No audited cumulative optical-MW total exists for this transmitter technology.
+
+**C₀ and Q₀ are set together:** C₀ is the cost expected after the experience Q₀ represents. At a 20% learning rate the three starting points sit close to one curve through $30/W at 1 MW, which gives ≈ $130/W at 0.01 MW and ≈ $14/W at 10 MW. The Starting-point choice in Model details sets both values, and editing either one switches it to Custom.
 
 **Specific transmitter mass.** The default is bracketed by:
 - NASA's 2024 design: laser plus beam director ≈ 22.5 kg/kW. The 35.9 kg figure behind it was not independently verified here.
@@ -99,27 +101,25 @@ Radiator mass is deliberately **not** in this learning curve. The integrated mod
 
 | | |
 |---|---|
-| Start | $100/W optical = $10,000/kg at 1 MW |
-| At 4.1 GW | **$6.87/W = $687/kg**, 93.1% lower |
-| $10/W reached at | **1.28 GW**: mid 2045 (Base), mid 2038 (Aggressive), mid 2059 (Conservative) |
-| Milestones (Base) | $50/W at 8.61 MW (early 2033) · $30/W at 42.1 MW (early 2037) · $20/W at 148 MW (early 2040) · $10/W at 1.28 GW (mid 2045) |
-| Modeled cost above target | $5.93B |
-| Chance of $10/W within 4.1 GW | 69% |
+| Start | $30/W optical = $3,000/kg at 1 MW |
+| At 1.02 GW | **$3.22/W = $322/kg**, 89.3% lower |
+| $5/W reached at | **261 MW**: early 2037 (Base), mid 2033 (Aggressive), late 2050 (Conservative) |
+| Milestones (Base) | $20/W at 3.52 MW (early 2029) · $15/W at 8.61 MW (mid 2030) · $10/W at 30.3 MW (late 2032) · $5/W at 261 MW (early 2037) |
+| Modeled cost above target | $581M |
+| Chance of $5/W within 1.02 GW | 76% |
 
 `tests/regression.test.js` pins these values.
 
 ## Production scenarios
 
-The scenarios set how fast cumulative optical capacity grows with calendar time. They move only the top axis and the dates, never the cost curve. All three are **scenario assumptions**: there is no space power-beaming production today, and terrestrial industrial fiber lasers already ship at GW scale every year.
+**These are illustrative scenarios, not forecasts.** Each sets dedicated production of space-transmitter optical capacity from 2028 and its annual growth. There is no dedicated production today, and terrestrial industrial fiber lasers already ship at roughly 0.3–1 GW a year. The scenarios move only the top axis and the dates, never the cost curve. Cumulative figures include Q₀ (1 MW).
 
-| Scenario | 2028 production | Growth | Cumulative 2035 | Cumulative 2040 |
-|---|---|---|---|---|
-| Conservative | 0.1 MW | +30%/yr | ≈ 2.8 MW | ≈ 8.4 MW |
-| **Base** | 0.5 MW | +50%/yr | ≈ 17 MW | ≈ 130 MW |
-| Aggressive | 2 MW | +80%/yr | ≈ 152 MW | ≈ 2.9 GW |
-| Custom | your values | | | |
-
-The cumulative figures include Q₀.
+| Scenario | 2028 | Growth | Annual 2030 | Annual 2035 | Cumulative 2030 | Cumulative 2035 | 30 MW | 261 MW | 1 GW |
+|---|---|---|---|---|---|---|---|---|---|
+| Conservative: demonstration-scale deployment continues; dedicated production grows slowly | 0.2 MW | +30%/yr | 0.34 MW | 1.25 MW | 1.8 MW | 5.8 MW | mid 2042 | late 2050 | late 2055 |
+| **Base**: a funded commercial or government space-power program scales dedicated production | 2 MW | +60%/yr | 5.1 MW | 54 MW | 11 MW | 141 MW | late 2032 | early 2037 | early 2040 |
+| Aggressive: large-scale space-power or constellation demand drives production toward hundreds of MW a year | 10 MW | +70%/yr | 29 MW | 410 MW | 57 MW | 983 MW | early 2030 | mid 2033 | early 2036 |
+| Custom | editable | editable | | | | | | | |
 
 ## When? and How sure?
 

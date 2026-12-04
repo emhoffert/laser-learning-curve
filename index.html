@@ -49,11 +49,12 @@
             and thermal rejection, power generation, spacecraft bus, propagation and the receiver.
           </p>
           <p class="lede">
-            The starting cost ($100/W optical) is a scenario assumption: public prices exist only for bare diodes (≈$0.10/W)
-            and industrial fiber-laser sources (≈$3–8/W), not for space-qualified transmitters. The effective starting
-            cumulative production (1 MW optical) is a transfer-of-learning assumption, not measured production.
-            Industrial fiber lasers ship at GW scale, but there is no reliable cumulative total for space-capable
-            transmitters, and space power-beaming experience is essentially zero. Specific mass (10 kg/kW optical) and
+            The starting point ($30/W optical at 1 MW) is a scenario assumption. Public prices exist for bare diodes
+            (≈$0.10/W) and industrial fiber-laser sources (≈$3–8/W), not for space-capable transmitters. Q₀ is
+            <strong>effective transferred manufacturing experience</strong>, a transfer-of-learning assumption, not measured
+            cumulative production of space power-beaming transmitters: industrial fiber lasers are made at GW scale, but
+            there is no audited cumulative optical-MW total for this technology. C₀ is the cost expected after that
+            experience, so the two are set together. Specific mass (10 kg/kW optical) and
             wall-plug efficiency (40%) are engineering assumptions and do not learn. Sources are listed in the project README.
           </p>
         </details>
@@ -122,9 +123,18 @@
             <!-- Reuses the existing .more-inputs column spacing (14px) so styles.css stays identical to Launch. -->
             <div class="more-inputs">
             <div class="field">
+              <label for="starting-point">Starting point (sets C₀ and Q₀ together)</label>
+              <select id="starting-point">
+                <option value="narrow">Narrow: $100/W at 0.01 MW (space-specific experience)</option>
+                <option value="base">Base: $30/W at 1 MW (effective transferred experience)</option>
+                <option value="broad">Broad: $10/W at 10 MW (broad industrial experience)</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="field">
               <label for="q0">Effective starting cumulative production, Q₀ (MW optical)</label>
               <input id="q0" type="number" min="0.001" max="1000" step="any" />
-              <p class="hint">Transfer-of-learning assumption. Try 0.01 (little transfer), 1 (default) or 10 (strong transfer).</p>
+              <p class="hint">Effective transferred manufacturing experience: an assumption, not measured production of space transmitters. Editing it or C₀ switches the starting point to Custom.</p>
             </div>
             <div class="field">
               <label for="kg-per-kw">Specific transmitter mass (kg/kW optical)</label>
@@ -152,8 +162,8 @@
               (1/η − 1 per kW optical) is the bridge to a later radiator and system model.
             </p>
             <p class="note">
-              <strong>Evidence vs assumption:</strong> $100/W optical, 1 MW, 10 kg/kW and the production scenarios are scenario
-              assumptions. 40% wall-plug efficiency and the 1.07 µm architecture follow NASA's 2024 lunar power-beaming
+              <strong>Evidence vs assumption:</strong> the starting points ($100/W at 0.01 MW, $30/W at 1 MW, $10/W at 10 MW),
+              10 kg/kW and the production scenarios are scenario assumptions. 40% wall-plug efficiency and the 1.07 µm architecture follow NASA's 2024 lunar power-beaming
               design (evidence). Mass, efficiency and the starting point do not learn in this version.
             </p>
           </details>
@@ -233,11 +243,14 @@
             <details id="calendar-details" class="disclosure">
               <summary>Details</summary>
               <p class="cadence-note">
-                <strong>Scenario basis:</strong> annual production of space-capable laser optical-output capacity. There is
-                no space power-beaming production today, so all three presets are scenario assumptions:
-                Conservative 0.1 MW in 2028, +30% a year; Base 0.5 MW, +50%; Aggressive 2 MW, +80%. By 2040 that is roughly
-                8 MW, 130 MW and 2.9 GW cumulative. Terrestrial industrial fiber lasers already ship at GW scale a year;
-                the scenarios assume only part of that base turns to space transmitters.
+                <strong>Illustrative scenarios, not forecasts.</strong> Each sets dedicated production of space-transmitter
+                optical capacity from 2028. There is no dedicated production today, so none is evidence-based.
+              </p>
+              <p class="cadence-note">
+                <strong>Conservative:</strong> demonstration-scale deployment continues; 0.2 MW in 2028, +30% a year.
+                <strong>Base:</strong> a funded commercial or government space-power program scales dedicated production;
+                2 MW in 2028, +60% a year. <strong>Aggressive:</strong> large-scale space-power or constellation demand drives
+                production toward hundreds of MW a year; 10 MW in 2028, +70% a year. <strong>Custom:</strong> your values.
               </p>
               <p class="note">
                 <strong>These are modeled dates</strong>, the result of the selected learning rate and production

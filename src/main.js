@@ -5,7 +5,7 @@
 import { exponent, costAt, solveTarget, costAboveTarget, sampleQs } from './core/learning.js';
 import { MC_DEFAULTS, simulateUncertainty } from './core/montecarlo.js';
 import { milestoneRows, yearTicks } from './core/cadence.js';
-import { DEFAULTS, LIMITS, PRESETS, SCENARIO_LABELS, LADDER, qMax as rangeEnd, perKg, wPerKg, electricalIn, wasteHeat, fmt, labels } from './tech/laser.js';
+import { DEFAULTS, LIMITS, PRESETS, STARTING_POINTS, SCENARIO_LABELS, LADDER, qMax as rangeEnd, perKg, wPerKg, electricalIn, wasteHeat, fmt, labels } from './tech/laser.js';
 import { renderChart } from './ui/chart.js';
 import { cadenceSummary, cardState, milestoneStrip, sureCard, toggleOpen, whenCard } from './ui/cards.js';
 
@@ -17,6 +17,7 @@ const controls = {
   doublings: $('doublings'),
   doublingsValue: $('doublings-value'),
   q0: $('q0'),
+  startingPoint: $('starting-point'),
   kgPerKw: $('kg-per-kw'),
   efficiency: $('efficiency'),
   target: $('target-cost'),
@@ -213,7 +214,7 @@ function update() {
   // Production scenario wording.
   $('cadence-summary').textContent = cadenceSummary(scenario, startYear);
   $('first-year').textContent = String(startYear);
-  $('first-year-text').textContent = `First production year: ${fmt.q(cadence.first)} of laser optical-output capacity (scenario assumption)`;
+  $('first-year-text').textContent = `First production year: ${fmt.q(cadence.first)} of dedicated transmitter optical capacity (illustrative scenario, not a forecast)`;
   $('growth-year').textContent = `${startYear + 1}+`;
   $('growth-text').textContent = `+${fmt.count(cadence.growth * 100)}% a year, our illustrative growth, uncapped`;
   $('calendar-mc-note').hidden = !mcOn;
@@ -371,6 +372,7 @@ function setDefaults() {
   controls.lrRange.value = lrPercent;
   controls.lrNumber.value = lrPercent;
   controls.cost.value = String(DEFAULTS.c0);
+  controls.startingPoint.value = DEFAULTS.startingPoint;
   controls.doublings.value = String(DEFAULTS.doublings);
   controls.q0.value = String(DEFAULTS.q0);
   controls.kgPerKw.value = String(DEFAULTS.kgPerKw);
@@ -400,6 +402,18 @@ controls.lrNumber.addEventListener('input', () => {
   if (between(value, 0, LIMITS.lrMaxPercent)) controls.lrRange.value = String(value);
   update();
 });
+// The starting point sets C0 and Q0 together; editing either one makes it Custom.
+controls.startingPoint.addEventListener('change', () => {
+  const point = STARTING_POINTS[controls.startingPoint.value];
+  if (point) {
+    controls.cost.value = String(point.c0);
+    controls.q0.value = String(point.q0);
+  }
+  update();
+});
+for (const input of [controls.cost, controls.q0]) {
+  input.addEventListener('input', () => { controls.startingPoint.value = 'custom'; });
+}
 for (const input of [controls.cost, controls.doublings, controls.q0, controls.kgPerKw, controls.efficiency, controls.target, controls.sd, controls.startYear]) {
   input.addEventListener('input', update);
 }

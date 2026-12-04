@@ -11,8 +11,9 @@ Browser-only Wright's Law simulator for space-capable CW laser transmitter manuf
 ## Rules
 - **`styles.css` stays byte-identical to Launch's**, and **`theme-ssl.css` byte-identical to Space PV's**. Check both with `cmp`.
 - **One cost learning curve.** kg/kW optical and wall-plug efficiency are fixed assumptions. Radiator, power, bus and receiver are outside the boundary.
-- **Q₀ is a transfer-of-learning assumption**, never "measured production". C₀, mass and the scenarios are scenario assumptions. Keep the README's E/D/A labels accurate.
-- **Pinned results.** `tests/regression.test.js` pins $6.87/W, $687/kg, 1.28 GW, mid 2045 (Base), 69% and $5.93B.
+- **Q₀ is effective transferred manufacturing experience**: a transfer-of-learning assumption, never "measured production". **C₀ and Q₀ move together** through the Starting point choice: Narrow $100/W at 0.01 MW, Base $30/W at 1 MW, Broad $10/W at 10 MW, or Custom.
+- **Production presets are illustrative scenarios, not forecasts.** They change dates only, never the cost curve. Keep the README's E/D/A labels accurate.
+- **Pinned results.** `tests/regression.test.js` pins $3.22/W, $322/kg, 261 MW for $5/W, early 2037 (Base), 76% and $581M.
 
 ## Commands
 - Tests: `npm test`

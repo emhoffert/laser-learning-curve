@@ -58,7 +58,7 @@ for (const theme of ['standalone', 'ssl']) {
     ok(`${tag}: no chart-label collisions`, !start.overlaps.length && !on.overlaps.length, [...start.overlaps, ...on.overlaps].join('; '));
     ok(`${tag}: no NaN/Infinity/undefined text`, !start.bad && !on.bad);
     ok(`${tag}: SSL shell ${theme === 'ssl' ? 'shown' : 'hidden'}`, on.shell === (theme === 'ssl'));
-    ok(`${tag}: When + How sure results`, on.when === 'mid 2045' && on.sure === '69%', `${on.when} · ${on.sure}`);
+    ok(`${tag}: When + How sure results`, on.when === 'early 2037' && on.sure === '76%', `${on.when} · ${on.sure}`);
   }
 }
 b.close();
