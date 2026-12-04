@@ -119,6 +119,8 @@
           </div>
           <details id="model-details" class="disclosure">
             <summary>Model details</summary>
+            <!-- Reuses the existing .more-inputs column spacing (14px) so styles.css stays identical to Launch. -->
+            <div class="more-inputs">
             <div class="field">
               <label for="q0">Effective starting cumulative production, Q₀ (MW optical)</label>
               <input id="q0" type="number" min="0.001" max="1000" step="any" />
@@ -133,6 +135,7 @@
               <label for="efficiency">Wall-plug efficiency (%)</label>
               <input id="efficiency" type="number" min="5" max="90" step="0.1" />
               <p class="hint">Electrical → optical. Scenarios 35 / 40 / 50; NASA assumes 40.</p>
+            </div>
             </div>
             <dl class="readouts">
               <div><dt>Electrical input per kW optical</dt><dd id="electrical-in"></dd></div>
