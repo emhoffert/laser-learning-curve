@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laser Transmitter Learning Curve</title>
+    <!-- Theme for this deployment: "standalone" or "ssl". ?theme= overrides it. -->
+    <meta name="app-theme" content="standalone" />
+    <script>
+      (() => {
+        const requested = new URLSearchParams(location.search).get('theme');
+        const deployed = document.querySelector('meta[name="app-theme"]').content;
+        const theme = ['standalone', 'ssl'].includes(requested) ? requested : deployed;
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'ssl') {
+          const fonts = document.createElement('link');
+          fonts.rel = 'stylesheet';
+          fonts.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap';
+          document.head.append(fonts);
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme-ssl.css" />
+  </head>
+  <body>
+    <!-- Institutional shell, shown only by the Stanford SSL theme. Placeholder mark: no Stanford logos. -->
+    <div class="inst-header">
+      <div class="wordmark"><span class="mark" aria-hidden="true">LAB<br />MARK</span>Sustainable Solutions Lab</div>
+      <nav class="inst-nav" aria-label="Lab sections (placeholder)"><span>Research</span><span>People</span><span>Publications</span><span class="on">Tools</span><span>News</span></nav>
+      <span class="burger" aria-hidden="true">☰</span>
+    </div>
+    <main>
+      <header>
+        <p class="eyebrow">Tools · Space energy economics</p>
+        <h1>Laser Power Transmitter Learning Curve Simulator</h1>
+        <details id="about" class="about">
+          <summary>About the model (Wright's Law)</summary>
+          <p class="lede">
+            Wright's Law: each time cumulative manufactured laser optical-output capacity doubles, the modeled
+            manufacturing cost per watt of optical output falls by the learning rate.
+            <code>C(Q) = C₀ × (Q/Q₀)<sup>b</sup></code>, where <code>b = log₂(1 − learning rate)</code>, Q is cumulative
+            manufactured optical capacity (MW optical) and the curve starts at Q₀.
+          </p>
+          <p class="lede">
+            <strong>Modeled component:</strong> space-capable continuous-wave laser transmitter hardware, referenced to a
+            1.06–1.07 µm diode-pumped Yb fiber laser (including combined arrays): diode pumps, gain fiber and amplifier
+            chain, beam combining, laser-internal drivers and power conditioning, and the beam director. Excluded: radiator
+            and thermal rejection, power generation, spacecraft bus, propagation and the receiver.
+          </p>
+          <p class="lede">
+            The starting cost ($100/W optical) is a scenario assumption: public prices exist only for bare diodes (≈$0.10/W)
+            and industrial fiber-laser sources (≈$3–8/W), not for space-qualified transmitters. The effective starting
+            cumulative production (1 MW optical) is a transfer-of-learning assumption, not measured production.
+            Industrial fiber lasers ship at GW scale, but there is no reliable cumulative total for space-capable
+            transmitters, and space power-beaming experience is essentially zero. Specific mass (10 kg/kW optical) and
+            wall-plug efficiency (40%) are engineering assumptions and do not learn. Sources are listed in the project README.
+          </p>
+        </details>
+      </header>
+
+      <section class="chart-panel" aria-label="Learning curve">
+        <div class="chart-head">
+          <p class="chart-title">Modeled transmitter cost <span class="muted" id="chart-units"></span></p>
+          <div class="seg" role="group" aria-label="Axis scale">
+            <button id="scale-linear" type="button" aria-pressed="false">Linear</button>
+            <button id="scale-log" type="button" aria-pressed="true">Log–log</button>
+          </div>
+        </div>
+        <svg id="chart" role="img" aria-label="Modeled laser-transmitter manufacturing cost per watt optical, and the equivalent cost per kilogram, versus cumulative manufactured optical capacity"></svg>
+
+        <div class="headline">
+          <div class="headline-main">
+            <p class="headline-label" id="per-kg-label">Modeled cost</p>
+            <p class="headline-value" id="per-kg"></p>
+          </div>
+          <p class="milestone-strip" id="milestone-strip"></p>
+        </div>
+        <!-- Mobile only: points to the Go deeper cards further down the page. -->
+        <a id="go-deeper-link" class="go-deeper-link" href="#deeper-heading">
+          <span class="go-deeper-title">Go deeper <span aria-hidden="true">↓</span></span>
+          <span class="go-deeper-preview">When could we reach a cost? · How sure is this?</span>
+        </a>
+        <details id="chart-help" class="disclosure">
+          <summary>How to read this chart</summary>
+          <p class="note">
+            Dots mark each doubling of cumulative production from the starting point (1 MW, 2 MW, 4 MW, …). The
+            right axis shows the same cost per kilogram at the specific transmitter mass assumed; the top axis shows the modeled
+            year each level of production is reached under the selected production scenario.<span id="target-note" hidden>
+            The dashed line is the target cost; the shaded area is the gap above it until the target is first met.</span>
+          </p>
+        </details>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="core" id="core" data-collapsed="true" aria-labelledby="core-heading">
+        <h2 class="section-title" id="core-heading">How does cost fall?</h2>
+        <div class="field">
+          <label for="lr-range">Expected cost learning rate (%)</label>
+          <div class="paired">
+            <input id="lr-range" type="range" min="0" max="50" step="0.1" />
+            <input id="lr-number" type="number" min="0" max="50" step="0.1" aria-label="Expected cost learning rate (%)" />
+          </div>
+        </div>
+        <div class="more-inputs-row">
+          <button id="more-inputs-toggle" class="linkbtn" type="button" aria-expanded="false" aria-controls="more-inputs">Starting cost, production shown, reset</button>
+          <span class="muted small" id="more-inputs-summary"></span>
+        </div>
+        <div id="more-inputs" class="more-inputs">
+          <div class="field">
+            <label for="starting-cost">Starting manufacturing cost, C₀ ($/W optical)</label>
+            <input id="starting-cost" type="number" min="0" step="any" />
+          </div>
+          <div class="field">
+            <label for="doublings">
+              Cumulative production shown: <output id="doublings-value" for="doublings"></output>
+            </label>
+            <input id="doublings" type="range" min="3" max="16" step="1" />
+          </div>
+          <details id="model-details" class="disclosure">
+            <summary>Model details</summary>
+            <div class="field">
+              <label for="q0">Effective starting cumulative production, Q₀ (MW optical)</label>
+              <input id="q0" type="number" min="0.001" max="1000" step="any" />
+              <p class="hint">Transfer-of-learning assumption. Try 0.01 (little transfer), 1 (default) or 10 (strong transfer).</p>
+            </div>
+            <div class="field">
+              <label for="kg-per-kw">Specific transmitter mass (kg/kW optical)</label>
+              <input id="kg-per-kw" type="number" min="0.5" max="200" step="any" />
+              <p class="hint">Laser + beam director. Scenarios 25 / 10 / 3; NASA's 2024 design ≈ 22.5.</p>
+            </div>
+            <div class="field">
+              <label for="efficiency">Wall-plug efficiency (%)</label>
+              <input id="efficiency" type="number" min="5" max="90" step="0.1" />
+              <p class="hint">Electrical → optical. Scenarios 35 / 40 / 50; NASA assumes 40.</p>
+            </div>
+            <dl class="readouts">
+              <div><dt>Electrical input per kW optical</dt><dd id="electrical-in"></dd></div>
+              <div><dt>Waste heat per kW optical</dt><dd id="waste-heat"></dd></div>
+              <div><dt>Progress ratio</dt><dd id="progress-ratio"></dd></div>
+              <div><dt>Exponent b</dt><dd id="exponent"></dd></div>
+              <div><dt id="final-label">Cost at end of range</dt><dd id="final-cost"></dd></div>
+              <div><dt>Reduction from start</dt><dd id="reduction"></dd></div>
+            </dl>
+            <p class="note">
+              <strong>Reference architecture:</strong> 1.06–1.07 µm CW diode-pumped Yb fiber laser. <strong>Boundary:</strong>
+              diode pumps, gain fiber and amplifiers, beam combining, laser-internal drivers and power conditioning, beam
+              director. Radiator, power generation, spacecraft bus, propagation and receiver are excluded; waste heat
+              (1/η − 1 per kW optical) is the bridge to a later radiator and system model.
+            </p>
+            <p class="note">
+              <strong>Evidence vs assumption:</strong> $100/W optical, 1 MW, 10 kg/kW and the production scenarios are scenario
+              assumptions. 40% wall-plug efficiency and the 1.07 µm architecture follow NASA's 2024 lunar power-beaming
+              design (evidence). Mass, efficiency and the starting point do not learn in this version.
+            </p>
+          </details>
+          <button id="reset" type="button">Reset to defaults</button>
+        </div>
+      </section>
+
+      <aside class="deeper" aria-labelledby="deeper-heading">
+        <h2 class="section-title" id="deeper-heading" tabindex="-1">Go deeper</h2>
+        <div class="cards">
+          <button id="when-card" class="acard when" type="button" data-state="add" aria-expanded="false" aria-controls="when-editor">
+            <span class="card-add"><span class="plus">+ When?</span> <span class="promise">Pick a target cost and see roughly when it's reached</span></span>
+            <span class="card-result"><span class="card-k"></span> <span class="card-v"></span> <span class="card-sub"></span></span>
+            <span class="card-error">Check input</span>
+          </button>
+          <button id="sure-card" class="acard sure" type="button" data-state="add" aria-expanded="false" aria-controls="sure-editor">
+            <span class="card-add"><span class="plus">+ How sure?</span> <span class="promise">See the chance of hitting it if learning is uncertain</span></span>
+            <span class="card-result"><span class="card-k"></span> <span class="card-v"></span> <span class="card-sub"></span></span>
+            <span class="card-error">Check input</span>
+          </button>
+        </div>
+
+        <section class="editor when" id="when-editor" aria-labelledby="when-heading" hidden>
+          <div class="editor-head">
+            <h2 id="when-heading" tabindex="-1">When could we reach a cost?</h2>
+            <label class="switch"><input id="show-target" type="checkbox" aria-label="On: When could we reach a cost?" />On</label>
+          </div>
+          <div class="field" id="target-field">
+            <label for="target-cost">Target cost ($/W optical)</label>
+            <input id="target-cost" type="number" min="0" step="any" />
+          </div>
+          <dl class="readouts when-result">
+            <div><dt>Target cost</dt><dd id="target-readout"></dd></div>
+            <div><dt>Target first achieved</dt><dd id="target-q"></dd></div>
+            <div><dt>Modeled date</dt><dd id="target-date"></dd></div>
+          </dl>
+          <table class="calendar-table" id="milestone-table">
+            <caption class="sr-only">Milestone progression</caption>
+            <thead>
+              <tr><th scope="col">$/W</th><th scope="col">Cumulative</th><th scope="col">Modeled date</th></tr>
+            </thead>
+            <tbody id="calendar-rows"></tbody>
+          </table>
+          <div class="calendar-field" id="calendar-field">
+            <div class="cadence-row">
+              <span><strong id="cadence-summary"></strong></span>
+              <button id="cadence-change" class="linkbtn" type="button" aria-expanded="false" aria-controls="cadence-inputs">Change</button>
+            </div>
+            <div id="cadence-inputs" class="cadence-inputs" hidden>
+              <div class="field">
+                <label for="start-year">Start year</label>
+                <input id="start-year" type="number" min="2026" max="2040" step="1" />
+              </div>
+              <div class="field">
+                <label for="cadence-scenario">Production scenario</label>
+                <select id="cadence-scenario">
+                  <option value="conservative">Conservative</option>
+                  <option value="base">Base</option>
+                  <option value="aggressive">Aggressive</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="first-year-mw">First-year production (MW optical)</label>
+                <input id="first-year-mw" type="number" min="0.001" max="100000" step="any" />
+              </div>
+              <div class="field">
+                <label for="annual-growth">Annual growth (%)</label>
+                <input id="annual-growth" type="number" min="0" max="100" step="0.1" />
+              </div>
+            </div>
+            <dl class="assumptions">
+              <dt id="first-year"></dt><dd id="first-year-text"></dd>
+              <dt id="growth-year"></dt><dd id="growth-text"></dd>
+            </dl>
+            <p class="small muted">Modeled dates, not forecasts.</p>
+            <details id="calendar-details" class="disclosure">
+              <summary>Details</summary>
+              <p class="cadence-note">
+                <strong>Scenario basis:</strong> annual production of space-capable laser optical-output capacity. There is
+                no space power-beaming production today, so all three presets are scenario assumptions:
+                Conservative 0.1 MW in 2028, +30% a year; Base 0.5 MW, +50%; Aggressive 2 MW, +80%. By 2040 that is roughly
+                8 MW, 130 MW and 2.9 GW cumulative. Terrestrial industrial fiber lasers already ship at GW scale a year;
+                the scenarios assume only part of that base turns to space transmitters.
+              </p>
+              <p class="note">
+                <strong>These are modeled dates</strong>, the result of the selected learning rate and production
+                scenario. They are not forecasts. Growth is uncapped.<span id="calendar-mc-note" hidden>
+                With uncertainty on, the dates use the expected learning rate; the uncertainty bands are not reflected
+                in them.</span>
+              </p>
+            </details>
+          </div>
+          <details id="more-analysis" class="disclosure">
+            <summary>More analysis</summary>
+            <dl class="readouts">
+              <div><dt>Additional production needed</dt><dd id="target-additional"></dd></div>
+              <div class="target-subsidy"><dt>Modeled cost above target</dt><dd id="subsidy"></dd></div>
+            </dl>
+            <p class="note">
+              <strong>Modeled cost above target</strong> is the total paid above the target cost for all production from
+              the starting point until the target is reached: the integral of (modeled cost − target) over that
+              production. It is not an estimate of an economically optimal subsidy.
+            </p>
+          </details>
+        </section>
+
+        <section class="editor sure" id="sure-editor" aria-labelledby="sure-heading" hidden>
+          <div class="editor-head">
+            <h2 id="sure-heading" tabindex="-1">How sure is this?</h2>
+            <label class="switch"><input id="show-mc" type="checkbox" aria-label="On: How sure is this?" />On</label>
+          </div>
+          <div class="field" id="mc-field">
+            <label for="lr-sd">Learning-rate uncertainty (± percentage points, 1σ)</label>
+            <input id="lr-sd" type="number" min="0" max="20" step="0.1" aria-describedby="lr-sd-hint" />
+            <p class="hint" id="lr-sd-hint"></p>
+          </div>
+          <p class="mc-legend">
+            <span class="swatch median"></span> Median
+            <span class="swatch inner"></span> 25th–75th percentile
+            <span class="swatch outer"></span> 5th–95th percentile
+          </p>
+          <dl class="readouts">
+            <div class="mc-probability"><dt id="mc-prob-label">Probability of reaching the target</dt><dd id="mc-prob"></dd></div>
+          </dl>
+          <p class="small muted">Bands show 10,000 simulated learning rates. Dates use the expected rate.</p>
+          <details id="mc-details" class="disclosure">
+            <summary>Details</summary>
+            <p class="note">
+              <strong>Probabilities are conditional on the assumed probability model</strong>, not forecasts of real
+              costs. <span id="mc-runs">10,000</span> simulations each draw one learning rate from a normal distribution
+              centered on the expected learning rate (1σ = the uncertainty in percentage points) and truncated to the
+              valid 0%–100% range (0% ≤ LR &lt; 100%), and use it for the whole curve. Draws outside that range are
+              redrawn, never clamped. A fixed random seed makes the results reproducible. Because the distribution is
+              symmetric, the median closely tracks the single-learning-rate curve. All other readouts use the single
+              learning rate above.
+            </p>
+          </details>
+        </section>
+      </aside>
+    </main>
+    <footer class="inst-footer"><span>Prototype prepared for the Sustainable Solutions Lab · not an official Stanford page</span><span>Modeled costs and dates, not forecasts</span></footer>
+
+    <script>
+      // Development-only theme switch (localhost or ?dev=1). It changes the theme via ?theme=.
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+        if (params.get('dev') === '0' || (!local && params.get('dev') !== '1')) return;
+        const bar = document.createElement('div');
+        bar.className = 'seg dev-theme';
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', 'Theme (development)');
+        bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:10;background:var(--surface);box-shadow:0 2px 8px rgb(0 0 0 / 0.15)';
+        for (const [value, text] of [['standalone', 'Standalone'], ['ssl', 'Stanford SSL']]) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = text;
+          button.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === value));
+          button.addEventListener('click', () => {
+            params.set('theme', value);
+            location.search = params.toString();
+          });
+          bar.append(button);
+        }
+        document.body.append(bar);
+      })();
+    </script>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
