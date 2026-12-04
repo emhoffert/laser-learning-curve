@@ -1,0 +1,10 @@
+{
+  "name": "laser-learning-curve",
+  "version": "1.0.0",
+  "description": "Browser-only Wright's Law learning curve simulator for space laser power transmitter manufacturing cost ($/W optical)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
